@@ -1,0 +1,86 @@
+seed: 42
+data:
+  root_dir: /root/autodl-tmp/data/processed/kuairand_25pct_fixed
+  train_log: log_standard_4_08_to_4_21_1k.csv
+  valid_log: log_standard_4_22_to_5_08_1k.csv
+  user_features: user_features_1k.csv
+  item_features_basic: video_features_basic_1k.csv
+  item_features_stat: video_features_statistic_1k.csv
+  target: is_click
+features:
+  user_id_col: user_id
+  item_id_col: video_id
+  domain_col: tab
+  time_col: time_ms
+  dense_cols:
+    - follow_user_num
+    - fans_user_num
+    - friend_user_num
+    - register_days
+    - video_duration
+    - server_width
+    - server_height
+    - counts
+    - show_cnt
+    - show_user_num
+    - play_cnt
+    - play_user_num
+    - play_duration
+    - complete_play_cnt
+    - valid_play_cnt
+    - long_time_play_cnt
+    - short_time_play_cnt
+    - play_progress
+    - like_cnt
+    - follow_cnt
+    - share_cnt
+    - collect_cnt
+  categorical_cols:
+    - user_active_degree
+    - is_lowactive_period
+    - is_live_streamer
+    - is_video_author
+    - follow_user_num_range
+    - fans_user_num_range
+    - friend_user_num_range
+    - register_days_range
+    - video_type
+    - upload_type
+    - visible_status
+    - music_type
+    - tab
+training:
+  max_train_rows: null
+  max_valid_rows: null
+  test_size: 0.2
+  random_state: 42
+  device: cuda
+  batch_size: 2048
+  num_workers: 4
+  max_epochs: 8
+  early_stop_patience: 2
+model:
+  name: v3_ads_25pct_control_scratch
+  hash_dim: 4096
+  svd_dim: 64
+  hidden_units: [384, 192, 96]
+  learning_rate: 0.0008
+  weight_decay: 0.0001
+  dropout: 0.1
+sequence:
+  max_seq_len: 300
+  progress_log_every: 200000
+ads:
+  item_emb_dim: 32
+  psrg_hidden_dim: 48
+  pcrg_num_queries: 1
+checkpoint:
+  enabled: false
+  auto_init_from_previous: false
+  cleanup_on_dataset_change: false
+  cleanup_future_on_run: false
+sequence_cache:
+  enabled: true
+output:
+  metrics_path: /root/autodl-tmp/kuaishou-rerank-multidomain/outputs/v3_ads_25pct_control_scratch_metrics.json
+  log_dir: /root/autodl-tmp/kuaishou-rerank-multidomain/logs

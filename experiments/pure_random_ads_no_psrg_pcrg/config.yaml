@@ -1,0 +1,136 @@
+seed: 42
+
+data:
+  root_dir: /root/autodl-tmp/data/raw/KuaiRand-Pure/data
+  train_log: log_random_4_22_to_5_08_pure.csv
+  valid_log: log_random_4_22_to_5_08_pure.csv
+  user_features: user_features_pure.csv
+  item_features_basic: video_features_basic_pure.csv
+  item_features_stat: video_features_statistic_pure.csv
+  target: is_click
+
+features:
+  user_id_col: user_id
+  item_id_col: video_id
+  domain_col: tab
+  time_col: time_ms
+  dense_cols:
+    - follow_user_num
+    - fans_user_num
+    - friend_user_num
+    - register_days
+    - video_duration
+    - server_width
+    - server_height
+    - counts
+    - show_cnt
+    - show_user_num
+    - play_cnt
+    - play_user_num
+    - play_duration
+    - complete_play_cnt
+    - valid_play_cnt
+    - long_time_play_cnt
+    - short_time_play_cnt
+    - play_progress
+    - like_cnt
+    - follow_cnt
+    - share_cnt
+    - collect_cnt
+  categorical_cols:
+    - user_active_degree
+    - is_lowactive_period
+    - is_live_streamer
+    - is_video_author
+    - follow_user_num_range
+    - fans_user_num_range
+    - friend_user_num_range
+    - register_days_range
+    - video_type
+    - upload_type
+    - visible_status
+    - music_type
+    - tab
+
+field_embedding:
+  important_dim: 64
+  other_dense_dim: 4
+  other_categorical_dim: 16
+  important_dense_cols:
+    - follow_user_num
+    - fans_user_num
+    - register_days
+    - video_duration
+    - play_cnt
+    - play_duration
+    - play_progress
+    - recent_20_click_rate
+    - recent_20_same_tab_count
+    - recent_20_same_tab_click_count
+    - cross_follow_recent_20_same_tab_click
+  important_categorical_cols:
+    - user_active_degree
+    - follow_user_num_range
+    - fans_user_num_range
+    - tab
+
+cross_features:
+  enabled: true
+  windows: [20]
+  recent_features: [click_rate, same_tab_count, same_tab_click_count, same_item_count]
+  cross_templates:
+    - name: cross_follow_recent_{window}_same_tab_click
+      user_key: follow
+      base_feat: recent_{window}_same_tab_click_count
+
+training:
+  max_train_rows: null
+  test_size: 0.25
+  random_state: 42
+  device: cuda
+  batch_size: 1024
+  eval_batch_size: 2048
+  num_workers: 8
+  persistent_workers: true
+  prefetch_factor: 4
+  amp: true
+  amp_dtype: float16
+  allow_tf32: true
+  cudnn_benchmark: true
+  float32_matmul_precision: high
+  max_epochs: 8
+  early_stop_patience: 2
+  max_grad_norm: 1.0
+  scheduler: cosine
+  warmup_ratio: 0.05
+  split:
+    mode: week_holdout
+    train_weeks: 3
+    total_weeks: 4
+
+model:
+  name: pure_random_ads_no_psrg_pcrg
+  hash_dim: 4096
+  svd_dim: 64
+  hidden_units: [512, 256, 128]
+  learning_rate: 0.0008
+  weight_decay: 0.0001
+  dropout: 0.1
+
+sequence:
+  max_seq_len: 300
+  progress_log_every: 200000
+
+ads:
+  item_emb_dim: 64
+  domain_emb_dim: 16
+  attention_hidden_units: [128, 64]
+
+loss:
+  name: bce
+  use_pos_weight: false
+
+output:
+  metrics_path: /root/autodl-tmp/kuaishou-rerank-multidomain/outputs/pure_random_ads_no_psrg_pcrg_metrics.json
+  checkpoint_path: /root/autodl-tmp/kuaishou-rerank-multidomain/checkpoints/pure_random_ads_no_psrg_pcrg.pt
+  log_dir: /root/autodl-tmp/kuaishou-rerank-multidomain/logs
