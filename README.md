@@ -1,20 +1,50 @@
 # KuaiRand Multi-Domain Reranking
 
-基于 KuaiRand-Pure 数据集的多域短视频推荐重排项目，目标是围绕 CTR 预估任务构建一套从浅层基线到序列建模、跨域兴趣建模、多分支特征交叉和多模态语义建模的可复现实验体系。
+基于 KuaiRand-1K 短视频推荐数据的多域 CTR 预估与重排实验项目。项目从一个可复现的 Logistic Regression 表格基线出发，逐步引入用户历史序列、ADS 风格兴趣建模、Transformer 兴趣编码、MBCNet 风格多分支特征交叉，以及 V6 的多模态语义相似度分支。
 
-本仓库重点关注：
+本仓库更适合作为一个推荐系统离线实验项目阅读，重点展示：
 
-- **多域场景建模**：使用 `tab` 等场景域信息刻画不同推荐入口下的分布差异。
-- **用户历史序列建模**：基于 `user_id + time_ms` 构造用户历史行为序列。
-- **模型版本演进**：从 V1 到 V6 逐步加入序列、ADS、Transformer、MBCNet 风格结构和多模态语义分支。
-- **实验可追踪**：统一维护配置、训练脚本、指标文件和实验文档。
+- **多域推荐建模**：使用 `tab` 等场景域信息刻画不同推荐入口下的分布差异。
+- **用户历史序列建模**：基于 `user_id + time_ms` 构造仅使用过去行为的历史序列。
+- **模型版本演进**：维护 V1~V6 的结构递进、实验对比和消融结论。
+- **工程化实验闭环**：覆盖数据加载、特征处理、训练、评估、指标落盘、缓存和 checkpoint 管理。
 
 ## 项目亮点
 
-- **完整离线训练链路**：覆盖数据加载、特征处理、训练、评估、指标落盘和日志记录。
-- **统一评估指标**：主要使用 `AUC`、`GAUC`、`LogLoss`，其中 `GAUC` 作为推荐排序更关注的用户分组指标。
-- **多版本模型对比**：维护 V1~V6 的版本演进、消融实验和双测试口径结果。
-- **工程化训练框架**：PyTorch 版本共享 `ADS` 家族训练 runner，支持缓存、checkpoint chain、AMP 和早停。
+- **完整离线 CTR pipeline**：从原始日志、用户特征、视频特征到训练评估全链路打通。
+- **统一评估指标**：主要使用 `AUC`、`GAUC`、`LogLoss`，其中 `GAUC` 更贴近推荐系统按用户分组的排序表现。
+- **清晰版本迭代**：V1 建立基线，V2 证明序列行为收益，V3~V6 探索神经兴趣建模和多模态语义建模。
+- **可读实验文档**：`experiments/` 中记录版本对比、25% 固定数据集消融、全量训练和双测试补充实验。
+
+## 主实验结果（KuaiRand-1K / Fixed 10%）
+
+当前 README 采用早期 KuaiRand-1K 固定 10% 实验作为项目主结果口径。该口径更适合展示模型从 V1 到 V6 的完整演进过程。
+
+| 版本 | 核心结构 | Eval AUC | Eval GAUC | Valid AUC | Valid GAUC | Valid LogLoss |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| V1 | LR + 表格特征 | 0.7199 | 0.6533 | 0.7173 | 0.6552 | 0.6295 |
+| V2 | 序列统计 + Hash/SVD + MLP | **0.7887** | **0.6892** | **0.7841** | **0.6881** | **0.5387** |
+| V3 | ADS-style PSRG/PCRG | 0.7855 | 0.6835 | 0.7817 | 0.6843 | 0.5417 |
+| V4 | Transformer ADS | 0.7851 | 0.6823 | 0.7821 | 0.6845 | 0.5420 |
+| V5 | MBCNet-style ADS | 0.7873 | 0.6850 | 0.7822 | 0.6844 | 0.5527 |
+| V6 | Multimodal SimTier-style | 0.7878 | 0.6871 | 0.7820 | 0.6864 | 0.5518 |
+
+主要结论：
+
+- **V2 是当前 KuaiRand-1K 固定 10% 口径下的最优版本**：历史序列统计和 Hash/SVD 序列 embedding 带来最大收益。
+- **V6 相比 V5 在 GAUC 上有稳定提升**：说明多模态语义相似度分支对排序指标有帮助。
+- **复杂模型未必一定超过强序列基线**：V3~V6 提供了更丰富的结构探索，但仍需要进一步优化训练策略和特征融合方式。
+
+完整结果见：
+
+- `experiments/comparison.md`
+- `experiments/v1_v6_25pct_evolution.md`
+- `experiments/ablation_25pct_all_versions.md`
+
+后续 KuaiRand-Pure 全量训练与 standard/random 双测试结果作为补充实验保留在：
+
+- `experiments/comparison_full_train_eval_dualtest_20260428.md`
+- `experiments/comparison_pure_full_train_eval_20260427.md`
 
 ## 模型版本
 
@@ -32,42 +62,16 @@
 - `docs/MODELS.md`
 - `experiments/version_design_summary.md`
 
-## 最新实验摘要
+## 数据集与实验口径
 
-在全量训练双测试口径中，V6 在 `standard_test GAUC` 和 `random_test GAUC` 上取得当前最好结果。
+本项目文档中主要涉及两个阶段的数据口径：
 
-| 版本 | Valid GAUC | Standard Test GAUC | Random Test GAUC |
-| --- | ---: | ---: | ---: |
-| Baseline no seqemb | 0.6342 | 0.6443 | 0.5449 |
-| baseline ADS no PSRG/PCRG | 0.6321 | 0.6419 | 0.5456 |
-| V3 ADS Torch | 0.6395 | 0.6487 | 0.5373 |
-| V4 Transformer ADS | 0.6375 | 0.6475 | 0.5465 |
-| V5 MBCNet ADS | 0.6432 | 0.6527 | 0.5531 |
-| V6 Multimodal SimTier | **0.6452** | **0.6559** | **0.5636** |
+| 口径 | 用途 | 主要文档 |
+| --- | --- | --- |
+| KuaiRand-1K / Fixed 10% | README 主结果、版本演进展示、V1~V6 对比 | `experiments/comparison.md` |
+| KuaiRand-Pure / full train eval | 后续全量训练、standard/random 双测试补充实验 | `experiments/comparison_full_train_eval_dualtest_20260428.md` |
 
-完整结果见：
-
-- `experiments/comparison_full_train_eval_dualtest_20260428.md`
-- `experiments/comparison.md`
-
-## 数据集
-
-本项目使用 KuaiRand-Pure 数据。由于数据集文件较大且受原数据集分发协议约束，仓库不直接提交原始数据、处理后数据、训练日志或模型权重。
-
-推荐本地数据目录结构：
-
-```text
-data/
-└── raw/
-    └── KuaiRand-Pure/
-        └── data/
-            ├── log_standard_4_08_to_4_21_pure.csv
-            ├── log_standard_4_22_to_5_08_pure.csv
-            ├── log_random_4_22_to_5_08_pure.csv
-            ├── user_features_pure.csv
-            ├── video_features_basic_pure.csv
-            └── video_features_statistic_pure.csv
-```
+由于数据集文件较大且受原数据集分发协议约束，仓库不直接提交原始数据、处理后数据、训练日志或模型权重。
 
 详细数据说明见：
 
@@ -169,9 +173,9 @@ python src/train_v6_multimodal_simtier_torch.py --config configs/v6_multimodal_s
 
 1. `experiments/README.md`
 2. `experiments/comparison.md`
-3. `experiments/comparison_full_train_eval_dualtest_20260428.md`
-4. `experiments/version_design_summary.md`
-5. `experiments/ablation_25pct_all_versions.md`
+3. `experiments/version_design_summary.md`
+4. `experiments/ablation_25pct_all_versions.md`
+5. `experiments/comparison_full_train_eval_dualtest_20260428.md`
 
 ## 代码阅读入口
 
@@ -186,10 +190,10 @@ python src/train_v6_multimodal_simtier_torch.py --config configs/v6_multimodal_s
 
 ## 注意事项
 
-- **数据不随仓库发布**：请自行下载并放置 KuaiRand-Pure 数据。
+- **数据不随仓库发布**：请自行下载数据并按配置放置到本地。
 - **配置需本地化**：首次运行前请检查 YAML 中的数据路径和输出路径。
+- **结果口径需区分**：README 主表使用 KuaiRand-1K 固定 10% 结果，Pure 双测试结果属于补充实验。
 - **GPU 可选但推荐**：V3~V6 为 PyTorch 模型，大规模训练建议使用 CUDA。
-- **结果依赖运行口径**：不同数据比例、切分方式、随机种子和硬件环境可能导致指标波动。
 
 ## License
 

@@ -29,7 +29,21 @@ pip install -r requirements.txt
 
 ## 2. 准备数据
 
-请自行下载 KuaiRand-Pure 数据，并按以下结构放置：
+README 主结果来自 KuaiRand-1K 固定 10% 历史实验，相关指标已整理在 `experiments/comparison.md`。如果你要在当前仓库中重新运行现有配置，默认配置更多对应后续 KuaiRand-Pure 全量/双测试实验，需要自行下载对应数据。
+
+### KuaiRand-1K / Fixed 10% 主结果
+
+历史固定 10% 实验使用的处理后目录为：
+
+```text
+data/processed/kuairand_10pct_fixed/
+```
+
+该目录不随仓库发布。若要精确复现 README 主表，需要准备与历史实验一致的固定 10% 数据文件和对应配置。
+
+### KuaiRand-Pure 补充实验
+
+后续全量训练与双测试配置推荐按以下结构放置 KuaiRand-Pure 数据：
 
 ```text
 data/raw/KuaiRand-Pure/data/
@@ -53,7 +67,7 @@ export PYTHONPATH="$(pwd)"
 
 ## 4. 修改配置路径
 
-当前配置位于 `configs/`。首次运行前建议检查以下字段：
+当前配置位于 `configs/`。首次运行前建议检查以下字段。README 主结果和 Pure 补充实验的数据目录可能不同，请先确认你要复现哪一种口径。
 
 ```yaml
 data:
@@ -139,14 +153,22 @@ data/          # 原始数据、处理后数据或缓存
 当前 README 引用的主要结果来自：
 
 ```text
-experiments/comparison_full_train_eval_dualtest_20260428.md
+experiments/comparison.md
 ```
 
 评估口径：
 
-- **Valid**：训练日志内部按时间切分。
-- **Standard Test**：`log_standard_4_22_to_5_08_pure.csv`。
-- **Random Test**：`log_random_4_22_to_5_08_pure.csv`。
+- **数据口径**：KuaiRand-1K / Fixed 10%。
+- **主指标**：Valid GAUC。
+- **当前最优**：V2 Sequence，Valid GAUC `0.6881`。
+- **结构观察**：V6 相比 V5 在 GAUC 上有提升，但没有超过 V2 强序列基线。
+
+Pure 全量训练和 standard/random 双测试结果是补充实验，记录在：
+
+```text
+experiments/comparison_full_train_eval_dualtest_20260428.md
+experiments/comparison_pure_full_train_eval_20260427.md
+```
 
 ## 10. 常见问题
 

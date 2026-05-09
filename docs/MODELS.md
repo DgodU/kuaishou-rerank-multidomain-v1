@@ -2,6 +2,8 @@
 
 本文档面向 GitHub 阅读者，概览本项目从 V1 到 V6 的模型演进路径、核心模块和代码入口。更详细的实验结果请查看 `experiments/` 目录。
 
+README 主结果采用 KuaiRand-1K 固定 10% 口径。在该口径下，V2 序列模型取得最高 Valid GAUC；V3~V6 主要体现结构探索，尤其 V6 相比 V5 在 GAUC 上有稳定提升，但尚未超过强序列基线。
+
 ## 总体演进路线
 
 | 版本 | 模型定位 | 关键增量 | 代码入口 |
@@ -12,6 +14,19 @@
 | V4 | Transformer-ADS | 在 V3 上加入 Transformer 序列兴趣编码与 target attention | `src/train_v4_transformer_ads_torch.py` |
 | V5 | MBCNet 风格多分支融合 | 在 V4 上加入 cross/group/deep 三分支融合头 | `src/train_v5_mbcnet_ads_torch.py` |
 | V6 | 多模态语义相似度建模 | 在 V5 上加入 item 多模态语义矩阵与 SimTier 风格相似度分支 | `src/train_v6_multimodal_simtier_torch.py` |
+
+## KuaiRand-1K / Fixed 10% 结果概览
+
+| 版本 | 核心结构 | Valid AUC | Valid GAUC | Valid LogLoss |
+| --- | --- | ---: | ---: | ---: |
+| V1 | LR + 表格特征 | 0.7173 | 0.6552 | 0.6295 |
+| V2 | 序列统计 + Hash/SVD + MLP | **0.7841** | **0.6881** | **0.5387** |
+| V3 | ADS-style PSRG/PCRG | 0.7817 | 0.6843 | 0.5417 |
+| V4 | Transformer ADS | 0.7821 | 0.6845 | 0.5420 |
+| V5 | MBCNet-style ADS | 0.7822 | 0.6844 | 0.5527 |
+| V6 | Multimodal SimTier-style | 0.7820 | 0.6864 | 0.5518 |
+
+从结果看，V2 的历史序列统计和 Hash/SVD 序列表征是最有效的收益来源。V6 的价值在于证明 item 语义相似度分支能改善 V5 的 GAUC，但复杂结构仍需要更强的训练策略和融合方式才能超过 V2。
 
 ## V1：Logistic Regression 表格基线
 

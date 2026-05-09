@@ -1,8 +1,11 @@
 # 实验总对比
 
- ## 正式全量重跑与历史消融导航
+本文件是 README 主结果的主要来源。当前首页采用 **KuaiRand-1K / Fixed 10%** 口径展示 V1~V6 的版本演进：V2 序列模型是该口径下 Valid GAUC 最优版本，V6 相比 V5 在 GAUC 上有提升但仍未超过 V2。
 
-- 全版本（V1~V6）正式全量训练对比与结论：`experiments/comparison_full_train_eval.md`
+## 正式全量重跑与历史消融导航
+
+- README 主结果与 V1~V6 固定 10% 对比：本文 `版本汇总` 中的 V1~V6 Fixed 10% 行
+- KuaiRand-Pure 全版本正式全量训练对比与结论：`experiments/comparison_full_train_eval.md`
 - 版本演进总览（V1~V6 改动步骤 + 指标变化）：`experiments/v1_v6_25pct_evolution.md`
 - 全版本消融总览（V2~V6）：`experiments/ablation_25pct_all_versions.md`
 - 分版本消融报告：

@@ -2,9 +2,17 @@
 
 本文档说明本项目使用的数据文件、主要字段、样本构造方式和 GitHub 发布注意事项。
 
-## 数据来源
+## 数据来源与结果口径
 
-本项目使用 KuaiRand-Pure 数据集，面向短视频推荐场景中的 CTR 预估与多域重排任务。
+本项目的 GitHub 首页主结果采用 **KuaiRand-1K 固定 10% 实验口径**，用于展示 V1~V6 从表格基线到序列建模、神经兴趣建模和多模态语义建模的完整演进过程。
+
+仓库中同时保留了后续 **KuaiRand-Pure 全量训练 / 双测试口径** 的实验记录，作为补充实验用于观察 full train、standard test 和 random test 下的表现。阅读指标时请先确认对应文档的数据口径。
+
+| 口径 | 定位 | 主要文档 |
+| --- | --- | --- |
+| KuaiRand-1K / Fixed 10% | README 主结果、V1~V6 版本演进展示 | `README.md`、`experiments/comparison.md` |
+| Fixed 25% | 消融实验与保留版本选择 | `experiments/v1_v6_25pct_evolution.md`、`experiments/ablation_25pct_all_versions.md` |
+| KuaiRand-Pure / full train eval | 后续全量训练与双测试补充实验 | `experiments/comparison_full_train_eval_dualtest_20260428.md` |
 
 由于原始数据文件较大，且需要遵守原数据集分发协议，本仓库不直接包含：
 
@@ -15,9 +23,23 @@
 - 模型 checkpoint
 - 预测结果大文件
 
-请读者自行获取 KuaiRand-Pure 数据，并将其放置到本地配置指定目录。
+请读者自行获取对应数据，并将其放置到本地配置指定目录。
 
-## 推荐目录结构
+## 推荐目录结构与文件
+
+### KuaiRand-1K / Fixed 10% 主结果口径
+
+README 主表对应固定 10% 实验结果，历史文档中记录的数据目录为：
+
+```text
+data/
+└── processed/
+    └── kuairand_10pct_fixed/
+```
+
+该口径主要用于公平比较 V1~V6 的版本增量，指标见 `experiments/comparison.md`。
+
+### KuaiRand-Pure 补充实验口径
 
 ```text
 data/
@@ -38,9 +60,9 @@ data/
 
 | 文件 | 用途 |
 | --- | --- |
-| `log_standard_4_08_to_4_21_pure.csv` | 主要训练日志 |
-| `log_standard_4_22_to_5_08_pure.csv` | standard test 日志 |
-| `log_random_4_22_to_5_08_pure.csv` | random test 日志，用于检验分布外泛化 |
+| `log_standard_4_08_to_4_21_pure.csv` | Pure 补充实验主要训练日志 |
+| `log_standard_4_22_to_5_08_pure.csv` | Pure 补充实验 standard test 日志 |
+| `log_random_4_22_to_5_08_pure.csv` | Pure 补充实验 random test 日志，用于检验分布外泛化 |
 | `user_features_pure.csv` | 用户侧静态特征 |
 | `video_features_basic_pure.csv` | 视频侧基础特征 |
 | `video_features_statistic_pure.csv` | 视频侧统计特征 |
@@ -168,11 +190,12 @@ item text fields
 
 ## 评估口径
 
-当前主要结果使用三类评估口径：
+当前项目中常见评估口径包括：
 
-- **Valid**：从训练日志中按时间切分出的内部验证集。
-- **Standard Test**：来自 standard 日志的外部测试集。
-- **Random Test**：来自 random 日志的外部测试集，用于观察分布变化下的泛化能力。
+- **Eval**：训练数据内部切分出的评估集，README 主表展示 KuaiRand-1K 固定 10% 口径下的 Eval 指标。
+- **Valid**：固定验证集或训练日志内部时间切分出的验证集，README 主表以 Valid GAUC 作为核心排序指标。
+- **Standard Test**：Pure 补充实验中来自 standard 日志的外部测试集。
+- **Random Test**：Pure 补充实验中来自 random 日志的外部测试集，用于观察分布变化下的泛化能力。
 
 主要指标：
 

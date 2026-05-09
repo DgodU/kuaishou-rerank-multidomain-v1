@@ -5,8 +5,14 @@
 
 ## 2026-05-05
 
+### [文档] README 主结果口径切回 KuaiRand-1K 固定 10%
+- 将 `README.md` 的项目介绍和主实验表调整为 KuaiRand-1K / Fixed 10% 口径。
+- 明确 README 主结论：V2 Sequence 在固定 10% 口径下 Valid GAUC 最优；V6 相比 V5 有 GAUC 增益但未超过 V2。
+- 更新 `docs/DATA.md`、`docs/REPRODUCIBILITY.md`、`docs/MODELS.md`、`docs/README.md` 和 `experiments/README.md`，区分 KuaiRand-1K 主结果与 KuaiRand-Pure 后续补充实验。
+- 在 `experiments/comparison.md` 顶部补充说明，标记其为 README 主结果来源。
+
 ### [文档] GitHub 发布前文档体系完善
-- 重写根目录 `README.md`，补充项目定位、模型版本、最新双测试结果、数据说明、环境准备、快速开始和代码阅读入口。
+- 重写根目录 `README.md`，补充项目定位、模型版本、主实验结果、数据说明、环境准备、快速开始和代码阅读入口。
 - 更新 `experiments/README.md`，明确实验文档阅读顺序、双测试口径文档、25% 消融文档和维护规范。
 - 新增 `docs/` 文档目录：
   - `docs/README.md`
